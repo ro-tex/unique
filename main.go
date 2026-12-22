@@ -80,11 +80,11 @@ func outputUnique(r *bufio.Reader, trim bool) error {
 			continue
 		}
 
-		// It's unique! We'll add it to the map, and we'll output it.
+		// It's unique! Store the hash and output the line.
 		m[hash] = struct{}{}
 		fmt.Print(string(line))
-		// The line was too long to read, so we only got the first `lineLengthLimit` bytes of it.
-		// We still need to read through the rest.
+		// The line was longer than the read buffer, so ReadLine returned only the first chunk.
+		// Read and output the remaining chunks in order; bytes are preserved as-is.
 		for partial {
 			line, partial, err = r.ReadLine()
 			if err == io.EOF {
@@ -93,7 +93,6 @@ func outputUnique(r *bufio.Reader, trim bool) error {
 			if err != nil {
 				return fmt.Errorf("failed to read from file: %w", err)
 			}
-			// TODO There is a potential issue here with multibyte UTF-8 characters that can be split apart.
 			fmt.Print(string(line))
 		}
 		fmt.Println()
